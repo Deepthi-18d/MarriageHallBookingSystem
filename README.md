@@ -7,7 +7,7 @@ Condition reports output:
 https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/3.png  
 https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/3a.png  
 View report output:  
-https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/4.png
+https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/4.png  
 Endpoints output:  
 https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/5.png  
 https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/5a.png  
