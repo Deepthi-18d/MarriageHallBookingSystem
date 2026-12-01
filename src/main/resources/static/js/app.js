@@ -23,6 +23,10 @@ document.addEventListener("DOMContentLoaded", function () {
         initializeReportsPage();
     }
 
+    if (page === "viewrecords") {
+        loadAllViewRecords();
+    }
+
     const eventDateInput = document.getElementById("eventDate");
 
     if (eventDateInput) {
@@ -69,33 +73,21 @@ async function apiRequest(url, options = {}) {
     let response;
 
     try {
-
         response = await fetch(url, options);
-
     } catch (error) {
-
         throw new Error(
             "Cannot connect to the server. Check whether Spring Boot is running."
         );
     }
 
-    // DELETE returns HTTP 204 without a response body.
-
     if (response.status === 204) {
-
-        if (!response.ok) {
-            throw new Error("Request failed.");
-        }
-
         return null;
     }
 
     const responseText = await response.text();
-
     let data = null;
 
     if (responseText) {
-
         try {
             data = JSON.parse(responseText);
         } catch {
@@ -116,20 +108,15 @@ async function apiRequest(url, options = {}) {
                 message;
 
             if (data.errors && typeof data.errors === "object") {
-
                 message = Object.values(data.errors).join(", ");
-
             } else if (data.fieldErrors && Array.isArray(data.fieldErrors)) {
-
                 message = data.fieldErrors
                     .map(error => error.defaultMessage || error.message)
                     .join(", ");
             }
 
         } else if (typeof data === "string" && data.trim()) {
-
             message = data;
-
         }
 
         throw new Error(message);
@@ -174,42 +161,82 @@ async function loadDashboard() {
     try {
 
         const bookings = await apiRequest(API_URL);
-
         const records = Array.isArray(bookings) ? bookings : [];
 
         const totalElement = document.getElementById("totalBookings");
+        const confirmedElement = document.getElementById("confirmedBookings");
+        const pendingElement = document.getElementById("pendingBookings");
+        const cancelledElement = document.getElementById("cancelledBookings");
 
-        const confirmedElement =
-            document.getElementById("confirmedBookings");
+        const getStatusCount = (status) => {
 
-        const pendingElement =
-            document.getElementById("pendingBookings");
+            return records.filter(booking =>
+                String(booking.bookingStatus || booking.status || "")
+                    .trim()
+                    .toUpperCase() === status
+            ).length;
+
+        };
 
         if (totalElement) {
             totalElement.textContent = records.length;
         }
 
         if (confirmedElement) {
-
-            confirmedElement.textContent = records.filter(
-                booking =>
-                    String(booking.bookingStatus).toUpperCase() === "CONFIRMED"
-            ).length;
-
+            confirmedElement.textContent = getStatusCount("CONFIRMED");
         }
 
         if (pendingElement) {
+            pendingElement.textContent = getStatusCount("PENDING");
+        }
 
-            pendingElement.textContent = records.filter(
-                booking =>
-                    String(booking.bookingStatus).toUpperCase() === "PENDING"
-            ).length;
+        if (cancelledElement) {
+            cancelledElement.textContent = getStatusCount("CANCELLED");
+        }
 
+        const dashboardBody =
+            document.getElementById("dashboardBookingTableBody");
+
+        if (dashboardBody) {
+
+            if (records.length === 0) {
+
+                dashboardBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            No bookings found.
+                        </td>
+                    </tr>
+                `;
+
+            } else {
+
+                dashboardBody.innerHTML = records.map(booking => `
+                    <tr>
+                        <td>${escapeHTML(booking.bookingID)}</td>
+                        <td>${escapeHTML(booking.customerName)}</td>
+                        <td>${escapeHTML(booking.hallName)}</td>
+                        <td>${escapeHTML(booking.eventDate)}</td>
+                        <td>${escapeHTML(booking.hallCapacity)}</td>
+                        <td>₹${escapeHTML(booking.rentAmount)}</td>
+                        <td>${escapeHTML(booking.bookingStatus)}</td>
+                    </tr>
+                `).join("");
+
+            }
+        }
+
+        const dashboardCount =
+            document.getElementById("dashboardRecordCount");
+
+        if (dashboardCount) {
+            dashboardCount.textContent = "Total records: " + records.length;
         }
 
     } catch (error) {
 
         showAlert(error.message, "danger");
+        console.error("Dashboard loading error:", error);
 
     }
 }
@@ -219,6 +246,8 @@ async function loadDashboard() {
 // ======================================
 
 function initializeBookingsPage() {
+
+    displayNextBookingID();
 
     loadBookings();
 
@@ -233,7 +262,6 @@ function initializeBookingsPage() {
 
     document.getElementById("bookingTableBody")
         .addEventListener("click", handleBookingAction);
-
 }
 
 // ======================================
@@ -250,18 +278,49 @@ async function loadBookings() {
 
         displayBookings(allBookings);
 
+        displayNextBookingID();
+
     } catch (error) {
 
         showAlert(error.message, "danger");
 
-        document.getElementById("bookingTableBody").innerHTML =
-            `<tr>
+        document.getElementById("bookingTableBody").innerHTML = `
+            <tr>
                 <td colspan="8" class="text-center">
                     Unable to load bookings.
                 </td>
-            </tr>`;
+            </tr>
+        `;
 
     }
+}
+
+// ======================================
+// DISPLAY NEXT EXPECTED BOOKING ID
+// ======================================
+
+function displayNextBookingID() {
+
+    const generatedIDField =
+        document.getElementById("generatedBookingID");
+
+    const hiddenIDField =
+        document.getElementById("bookingID");
+
+    if (!generatedIDField || !hiddenIDField) return;
+
+    if (hiddenIDField.value) {
+        generatedIDField.value = hiddenIDField.value;
+        return;
+    }
+
+    const highestID = allBookings.reduce(
+        (max, booking) =>
+            Math.max(max, Number(booking.bookingID) || 0),
+        0
+    );
+
+    generatedIDField.value = highestID + 1;
 }
 
 // ======================================
@@ -274,31 +333,24 @@ function displayBookings(bookings) {
 
     if (!bookings.length) {
 
-        tbody.innerHTML =
-            `<tr>
+        tbody.innerHTML = `
+            <tr>
                 <td colspan="8" class="text-center">
                     No bookings found.
                 </td>
-            </tr>`;
+            </tr>
+        `;
 
     } else {
 
         tbody.innerHTML = bookings.map(booking => `
-
             <tr>
-
                 <td>${escapeHTML(booking.bookingID)}</td>
-
                 <td>${escapeHTML(booking.customerName)}</td>
-
                 <td>${escapeHTML(booking.hallName)}</td>
-
                 <td>${escapeHTML(booking.eventDate)}</td>
-
                 <td>${escapeHTML(booking.hallCapacity)}</td>
-
                 <td>₹${escapeHTML(booking.rentAmount)}</td>
-
                 <td>${escapeHTML(booking.bookingStatus)}</td>
 
                 <td class="text-nowrap">
@@ -316,16 +368,13 @@ function displayBookings(bookings) {
                     </button>
 
                 </td>
-
             </tr>
-
         `).join("");
 
     }
 
     document.getElementById("recordCount").textContent =
         "Total records: " + bookings.length;
-
 }
 
 // ======================================
@@ -339,14 +388,13 @@ function searchBookings() {
 
     const filtered = allBookings.filter(booking =>
 
+        String(booking.bookingID).toLowerCase().includes(searchValue) ||
         String(booking.customerName).toLowerCase().includes(searchValue) ||
-
         String(booking.hallName).toLowerCase().includes(searchValue)
 
     );
 
     displayBookings(filtered);
-
 }
 
 // ======================================
@@ -377,36 +425,27 @@ async function saveBooking(event) {
     const bookingStatus =
         document.getElementById("bookingStatus").value;
 
-    // CUSTOMER NAME VALIDATION
+    if (!isValidName(customerName)) {
 
-	// CUSTOMER NAME VALIDATION
+        showAlert(
+            "Customer Name: Only letters and spaces are allowed.",
+            "danger"
+        );
 
-	if (!isValidName(customerName)) {
+        document.getElementById("customerName").focus();
+        return;
+    }
 
-	    showAlert(
-	        "Customer Name: Only characters are allowed. Numbers and special characters are not allowed.",
-	        "danger"
-	    );
+    if (!isValidName(hallName)) {
 
-	    document.getElementById("customerName").focus();
+        showAlert(
+            "Hall Name: Only letters and spaces are allowed.",
+            "danger"
+        );
 
-	    return;
-	}
-	// HALL NAME VALIDATION
-
-	if (!isValidName(hallName)) {
-
-	    showAlert(
-	        "Hall Name: Only characters are allowed. Numbers and special characters are not allowed.",
-	        "danger"
-	    );
-
-	    document.getElementById("hallName").focus();
-
-	    return;
-	}
-
-    // EVENT DATE VALIDATION
+        document.getElementById("hallName").focus();
+        return;
+    }
 
     if (!eventDate || eventDate < getTomorrowDate()) {
 
@@ -418,8 +457,6 @@ async function saveBooking(event) {
         return;
     }
 
-    // CAPACITY VALIDATION
-
     if (!Number.isInteger(capacity) || capacity <= 50) {
 
         showAlert(
@@ -429,8 +466,6 @@ async function saveBooking(event) {
 
         return;
     }
-
-    // RENT VALIDATION
 
     if (!Number.isFinite(rent) || rent <= 0) {
 
@@ -442,8 +477,6 @@ async function saveBooking(event) {
         return;
     }
 
-    // STATUS VALIDATION
-
     if (!["CONFIRMED", "PENDING", "CANCELLED"].includes(bookingStatus)) {
 
         showAlert(
@@ -454,22 +487,13 @@ async function saveBooking(event) {
         return;
     }
 
-    // BOOKING DATA
-
     const booking = {
-
         customerName: customerName,
-
         hallName: hallName,
-
         eventDate: eventDate,
-
         hallCapacity: capacity,
-
         rentAmount: rent,
-
         bookingStatus: bookingStatus
-
     };
 
     try {
@@ -492,16 +516,25 @@ async function saveBooking(event) {
 
         });
 
-        showAlert(
+        const savedID = result?.bookingID ??
+            (bookingID ? Number(bookingID) : null);
 
-            bookingID
-                ? "Booking updated successfully. Booking ID: " + bookingID
-                : "Booking added successfully. Booking ID: " +
-                  (result?.bookingID ?? "Generated"),
+        if (bookingID) {
 
-            "success"
+            showAlert(
+                "Booking updated successfully. Booking ID: " + savedID,
+                "success"
+            );
 
-        );
+        } else {
+
+            showAlert(
+                "Booking added successfully. Booking ID: " +
+                (savedID ?? "Please check the booking records"),
+                "success"
+            );
+
+        }
 
         resetBookingForm();
 
@@ -512,7 +545,6 @@ async function saveBooking(event) {
         showAlert(error.message, "danger");
 
     }
-
 }
 
 // ======================================
@@ -528,17 +560,12 @@ async function handleBookingAction(event) {
     const id = button.dataset.id;
 
     if (button.dataset.action === "edit") {
-
         await editBooking(id);
-
     }
 
     if (button.dataset.action === "delete") {
-
         await deleteBooking(id);
-
     }
-
 }
 
 // ======================================
@@ -552,6 +579,9 @@ async function editBooking(id) {
         const booking = await apiRequest(`${API_URL}/${id}`);
 
         document.getElementById("bookingID").value =
+            booking.bookingID;
+
+        document.getElementById("generatedBookingID").value =
             booking.bookingID;
 
         document.getElementById("customerName").value =
@@ -588,7 +618,6 @@ async function editBooking(id) {
         showAlert(error.message, "danger");
 
     }
-
 }
 
 // ======================================
@@ -621,7 +650,6 @@ async function deleteBooking(id) {
         showAlert(error.message, "danger");
 
     }
-
 }
 
 // ======================================
@@ -634,6 +662,8 @@ function resetBookingForm() {
 
     document.getElementById("bookingID").value = "";
 
+    document.getElementById("generatedBookingID").value = "";
+
     document.getElementById("formTitle").textContent =
         "Add New Booking";
 
@@ -643,6 +673,7 @@ function resetBookingForm() {
     document.getElementById("eventDate").min =
         getTomorrowDate();
 
+    displayNextBookingID();
 }
 
 // ======================================
@@ -662,7 +693,6 @@ function initializeReportsPage() {
 
     document.getElementById("showAllButton")
         .addEventListener("click", showAllReportBookings);
-
 }
 
 // ======================================
@@ -679,42 +709,32 @@ function displayReport(bookings, title) {
 
     if (!records.length) {
 
-        tbody.innerHTML =
-            `<tr>
+        tbody.innerHTML = `
+            <tr>
                 <td colspan="7" class="text-center">
                     No matching bookings found.
                 </td>
-            </tr>`;
+            </tr>
+        `;
 
     } else {
 
         tbody.innerHTML = records.map(booking => `
-
             <tr>
-
                 <td>${escapeHTML(booking.bookingID)}</td>
-
                 <td>${escapeHTML(booking.customerName)}</td>
-
                 <td>${escapeHTML(booking.hallName)}</td>
-
                 <td>${escapeHTML(booking.eventDate)}</td>
-
                 <td>${escapeHTML(booking.hallCapacity)}</td>
-
                 <td>₹${escapeHTML(booking.rentAmount)}</td>
-
                 <td>${escapeHTML(booking.bookingStatus)}</td>
-
             </tr>
-
         `).join("");
 
     }
 
     document.getElementById("reportCount").textContent =
         "Total records: " + records.length;
-
 }
 
 // ======================================
@@ -724,7 +744,6 @@ function displayReport(bookings, title) {
 async function generateDateReport() {
 
     const start = document.getElementById("startDate").value;
-
     const end = document.getElementById("endDate").value;
 
     if (!start || !end) {
@@ -770,7 +789,6 @@ async function generateDateReport() {
         showAlert(error.message, "danger");
 
     }
-
 }
 
 // ======================================
@@ -820,7 +838,6 @@ async function generateCapacityReport() {
         showAlert(error.message, "danger");
 
     }
-
 }
 
 // ======================================
@@ -864,7 +881,6 @@ async function generateStatusReport() {
         showAlert(error.message, "danger");
 
     }
-
 }
 
 // ======================================
@@ -889,5 +905,66 @@ async function showAllReportBookings() {
         showAlert(error.message, "danger");
 
     }
+}
 
+// ======================================
+// VIEW ALL RECORDS PAGE
+// ======================================
+
+async function loadAllViewRecords() {
+
+    const tbody = document.getElementById("viewRecordsTableBody");
+
+    const recordCount = document.getElementById("recordCount");
+
+    try {
+
+        const data = await apiRequest(API_URL);
+
+        const records = Array.isArray(data) ? data : [];
+
+        if (records.length === 0) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center">
+                        No booking records found.
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            tbody.innerHTML = records.map(booking => `
+                <tr>
+                    <td>${escapeHTML(booking.bookingID)}</td>
+                    <td>${escapeHTML(booking.customerName)}</td>
+                    <td>${escapeHTML(booking.hallName)}</td>
+                    <td>${escapeHTML(booking.eventDate)}</td>
+                    <td>${escapeHTML(booking.hallCapacity)}</td>
+                    <td>₹${escapeHTML(booking.rentAmount)}</td>
+                    <td>${escapeHTML(booking.bookingStatus)}</td>
+                </tr>
+            `).join("");
+
+        }
+
+        recordCount.textContent =
+            "Total Records: " + records.length;
+
+    } catch (error) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-center text-danger">
+                    Unable to load records.
+                </td>
+            </tr>
+        `;
+
+        showAlert(error.message, "danger");
+
+        console.error("View records error:", error);
+
+    }
 }

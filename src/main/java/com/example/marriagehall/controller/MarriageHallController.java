@@ -1,8 +1,8 @@
-
 package com.example.marriagehall.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -38,6 +38,14 @@ public class MarriageHallController {
     public ResponseEntity<List<HallBookingDTO>> displayBookings() {
 
         return ResponseEntity.ok(service.getAllBookings());
+    }
+
+    // Next Booking ID (auto-generated, shown read-only on the form)
+    @GetMapping("/next-id")
+    public ResponseEntity<Map<String, Integer>> nextBookingId() {
+
+        return ResponseEntity.ok(
+                Map.of("nextBookingId", service.getNextBookingId()));
     }
 
     // Get booking by ID

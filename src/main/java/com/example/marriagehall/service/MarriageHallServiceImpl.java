@@ -1,4 +1,3 @@
-
 package com.example.marriagehall.service;
 
 import java.time.LocalDate;
@@ -133,6 +132,15 @@ public class MarriageHallServiceImpl implements MarriageHallService {
                 .stream()
                 .map(this::toDTO)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Integer getNextBookingId() {
+
+        Long next = repository.findNextBookingId();
+
+        return next == null ? 1 : next.intValue();
     }
 
     private MarriageHallBooking findBooking(Integer id) {

@@ -1,4 +1,3 @@
-
 package com.example.marriagehall.service;
 
 import java.time.LocalDate;
@@ -25,4 +24,6 @@ public interface MarriageHallService {
             Integer minCapacity);
 
     List<HallBookingDTO> getBookingsByStatus(String status);
+
+    Integer getNextBookingId();
 }
