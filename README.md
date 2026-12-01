@@ -1,3 +1,12 @@
 Dashboard output:  
 https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/1.png  
 Add report output:  
+https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/2.png  
+https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/2a.png  
+Condition reports output:  
+https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/3.png  
+https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/3a.png  
+View report output:  
+https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/4.png
+
+  
