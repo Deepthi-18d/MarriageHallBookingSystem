@@ -68,9 +68,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleOther(
             Exception ex) {
 
+        ex.printStackTrace();
+
         return buildResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected server error occurred");
+                ex.getMessage() != null
+                        ? ex.getMessage()
+                        : "An unexpected server error occurred");
     }
 
     private ResponseEntity<Map<String, Object>> buildResponse(
