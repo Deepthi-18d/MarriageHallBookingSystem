@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
         initializeReportsPage();
     }
 
-    if (page === "viewrecords") {
+    if (page === "viewrecords" || page === "viewreports") {
         loadAllViewRecords();
     }
 
@@ -637,8 +637,6 @@ async function editBooking(id) {
             hallNameSelect.options
         ).some(option => option.value === existingHallName);
 
-        // Add the saved hall name if it is not already in the dropdown.
-
         if (existingHallName && !hallOptionExists) {
 
             const option = document.createElement("option");
@@ -993,6 +991,11 @@ async function loadAllViewRecords() {
 
     const recordCount =
         document.getElementById("recordCount");
+
+    if (!tbody || !recordCount) {
+        console.error("View records table elements not found.");
+        return;
+    }
 
     try {
 
