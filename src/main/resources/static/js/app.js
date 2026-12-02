@@ -32,6 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (eventDateInput) {
         eventDateInput.min = getTomorrowDate();
     }
+
 });
 
 // ======================================
@@ -48,6 +49,7 @@ function getTomorrowDate() {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
+
 }
 
 // ======================================
@@ -62,6 +64,7 @@ function showAlert(message, type = "success") {
 
     alertBox.className = `alert alert-${type}`;
     alertBox.textContent = message;
+
 }
 
 // ======================================
@@ -73,11 +76,15 @@ async function apiRequest(url, options = {}) {
     let response;
 
     try {
+
         response = await fetch(url, options);
+
     } catch (error) {
+
         throw new Error(
             "Cannot connect to the server. Check whether Spring Boot is running."
         );
+
     }
 
     if (response.status === 204) {
@@ -85,14 +92,17 @@ async function apiRequest(url, options = {}) {
     }
 
     const responseText = await response.text();
+
     let data = null;
 
     if (responseText) {
+
         try {
             data = JSON.parse(responseText);
         } catch {
             data = responseText;
         }
+
     }
 
     if (!response.ok) {
@@ -108,21 +118,29 @@ async function apiRequest(url, options = {}) {
                 message;
 
             if (data.errors && typeof data.errors === "object") {
+
                 message = Object.values(data.errors).join(", ");
+
             } else if (data.fieldErrors && Array.isArray(data.fieldErrors)) {
+
                 message = data.fieldErrors
                     .map(error => error.defaultMessage || error.message)
                     .join(", ");
+
             }
 
         } else if (typeof data === "string" && data.trim()) {
+
             message = data;
+
         }
 
         throw new Error(message);
+
     }
 
     return data;
+
 }
 
 // ======================================
@@ -142,6 +160,7 @@ function escapeHTML(value) {
         }[char];
 
     });
+
 }
 
 // ======================================
@@ -149,7 +168,9 @@ function escapeHTML(value) {
 // ======================================
 
 function isValidName(value) {
+
     return /^[A-Za-z ]+$/.test(value.trim());
+
 }
 
 // ======================================
@@ -224,6 +245,7 @@ async function loadDashboard() {
                 `).join("");
 
             }
+
         }
 
         const dashboardCount =
@@ -239,6 +261,7 @@ async function loadDashboard() {
         console.error("Dashboard loading error:", error);
 
     }
+
 }
 
 // ======================================
@@ -262,6 +285,7 @@ function initializeBookingsPage() {
 
     document.getElementById("bookingTableBody")
         .addEventListener("click", handleBookingAction);
+
 }
 
 // ======================================
@@ -293,6 +317,7 @@ async function loadBookings() {
         `;
 
     }
+
 }
 
 // ======================================
@@ -310,8 +335,10 @@ function displayNextBookingID() {
     if (!generatedIDField || !hiddenIDField) return;
 
     if (hiddenIDField.value) {
+
         generatedIDField.value = hiddenIDField.value;
         return;
+
     }
 
     const highestID = allBookings.reduce(
@@ -321,6 +348,7 @@ function displayNextBookingID() {
     );
 
     generatedIDField.value = highestID + 1;
+
 }
 
 // ======================================
@@ -375,6 +403,7 @@ function displayBookings(bookings) {
 
     document.getElementById("recordCount").textContent =
         "Total records: " + bookings.length;
+
 }
 
 // ======================================
@@ -395,6 +424,7 @@ function searchBookings() {
     );
 
     displayBookings(filtered);
+
 }
 
 // ======================================
@@ -434,17 +464,19 @@ async function saveBooking(event) {
 
         document.getElementById("customerName").focus();
         return;
+
     }
 
     if (!isValidName(hallName)) {
 
         showAlert(
-            "Hall Name: Only letters and spaces are allowed.",
+            "Please select a valid hall name.",
             "danger"
         );
 
         document.getElementById("hallName").focus();
         return;
+
     }
 
     if (!eventDate || eventDate < getTomorrowDate()) {
@@ -455,6 +487,7 @@ async function saveBooking(event) {
         );
 
         return;
+
     }
 
     if (!Number.isInteger(capacity) || capacity <= 50) {
@@ -465,6 +498,7 @@ async function saveBooking(event) {
         );
 
         return;
+
     }
 
     if (!Number.isFinite(rent) || rent <= 0) {
@@ -475,6 +509,7 @@ async function saveBooking(event) {
         );
 
         return;
+
     }
 
     if (!["CONFIRMED", "PENDING", "CANCELLED"].includes(bookingStatus)) {
@@ -485,15 +520,18 @@ async function saveBooking(event) {
         );
 
         return;
+
     }
 
     const booking = {
+
         customerName: customerName,
         hallName: hallName,
         eventDate: eventDate,
         hallCapacity: capacity,
         rentAmount: rent,
         bookingStatus: bookingStatus
+
     };
 
     try {
@@ -545,6 +583,7 @@ async function saveBooking(event) {
         showAlert(error.message, "danger");
 
     }
+
 }
 
 // ======================================
@@ -566,6 +605,7 @@ async function handleBookingAction(event) {
     if (button.dataset.action === "delete") {
         await deleteBooking(id);
     }
+
 }
 
 // ======================================
@@ -587,8 +627,30 @@ async function editBooking(id) {
         document.getElementById("customerName").value =
             booking.customerName;
 
-        document.getElementById("hallName").value =
-            booking.hallName;
+        // HALL NAME DROPDOWN SUPPORT
+
+        const hallNameSelect = document.getElementById("hallName");
+
+        const existingHallName = booking.hallName || "";
+
+        const hallOptionExists = Array.from(
+            hallNameSelect.options
+        ).some(option => option.value === existingHallName);
+
+        // Add the saved hall name if it is not already in the dropdown.
+
+        if (existingHallName && !hallOptionExists) {
+
+            const option = document.createElement("option");
+
+            option.value = existingHallName;
+            option.textContent = existingHallName;
+
+            hallNameSelect.appendChild(option);
+
+        }
+
+        hallNameSelect.value = existingHallName;
 
         document.getElementById("eventDate").value =
             booking.eventDate;
@@ -618,6 +680,7 @@ async function editBooking(id) {
         showAlert(error.message, "danger");
 
     }
+
 }
 
 // ======================================
@@ -650,6 +713,7 @@ async function deleteBooking(id) {
         showAlert(error.message, "danger");
 
     }
+
 }
 
 // ======================================
@@ -674,6 +738,7 @@ function resetBookingForm() {
         getTomorrowDate();
 
     displayNextBookingID();
+
 }
 
 // ======================================
@@ -693,6 +758,7 @@ function initializeReportsPage() {
 
     document.getElementById("showAllButton")
         .addEventListener("click", showAllReportBookings);
+
 }
 
 // ======================================
@@ -735,6 +801,7 @@ function displayReport(bookings, title) {
 
     document.getElementById("reportCount").textContent =
         "Total records: " + records.length;
+
 }
 
 // ======================================
@@ -754,6 +821,7 @@ async function generateDateReport() {
         );
 
         return;
+
     }
 
     if (start > end) {
@@ -764,6 +832,7 @@ async function generateDateReport() {
         );
 
         return;
+
     }
 
     const params = new URLSearchParams({
@@ -789,6 +858,7 @@ async function generateDateReport() {
         showAlert(error.message, "danger");
 
     }
+
 }
 
 // ======================================
@@ -814,6 +884,7 @@ async function generateCapacityReport() {
         );
 
         return;
+
     }
 
     const params = new URLSearchParams({
@@ -838,6 +909,7 @@ async function generateCapacityReport() {
         showAlert(error.message, "danger");
 
     }
+
 }
 
 // ======================================
@@ -857,6 +929,7 @@ async function generateStatusReport() {
         );
 
         return;
+
     }
 
     const params = new URLSearchParams({
@@ -881,6 +954,7 @@ async function generateStatusReport() {
         showAlert(error.message, "danger");
 
     }
+
 }
 
 // ======================================
@@ -905,6 +979,7 @@ async function showAllReportBookings() {
         showAlert(error.message, "danger");
 
     }
+
 }
 
 // ======================================
@@ -913,9 +988,11 @@ async function showAllReportBookings() {
 
 async function loadAllViewRecords() {
 
-    const tbody = document.getElementById("viewRecordsTableBody");
+    const tbody =
+        document.getElementById("viewRecordsTableBody");
 
-    const recordCount = document.getElementById("recordCount");
+    const recordCount =
+        document.getElementById("recordCount");
 
     try {
 
@@ -967,4 +1044,5 @@ async function loadAllViewRecords() {
         console.error("View records error:", error);
 
     }
+
 }
