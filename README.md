@@ -1,6 +1,6 @@
 ####Deploy link  
 
-overflowing-radiance-production-7562778a.up.railway.app
+https://overflowing-radiance-production-7562778a.up.railway.app/index.html
 
 Dashboard output:  
 https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/1.png  
