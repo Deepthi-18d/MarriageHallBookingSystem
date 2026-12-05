@@ -14,103 +14,36 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body data-page="bookings">
+<body>
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
+    <div class="container mt-4">
 
-            <a class="navbar-brand" href="index.html">
-                Marriage Hall Management
-            </a>
-
-            <button class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarMenu">
-
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarMenu">
-
-                <ul class="navbar-nav ms-auto">
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.html">
-                            Dashboard
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link active" href="bookings.html">
-                            Manage Bookings
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="reports.html">
-                            Booking Reports
-                        </a>
-                    </li>
-
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-
-    <!-- MAIN CONTENT -->
-    <div class="container my-5">
-
-        <!-- PAGE HEADING -->
         <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Manage Bookings</h2>
 
-            <div>
-                <h2>Manage Hall Bookings</h2>
-
-                <p class="text-muted">
-                    Add, view, update and delete marriage hall bookings.
-                </p>
-            </div>
-
-            <a href="index.html" class="btn btn-outline-secondary">
-                Back to Dashboard
+            <a href="index.html" class="btn btn-outline-primary">
+                Dashboard
             </a>
-
         </div>
 
+        <div id="alertMessage"></div>
 
-        <!-- ALERT MESSAGE -->
-        <div id="alertMessage"
-             class="alert d-none"
-             role="alert">
-        </div>
-
-
-        <!-- BOOKING FORM CARD -->
-        <div class="card shadow-sm mb-5">
-
-            <div class="card-header bg-primary text-white">
-
-                <h4 class="mb-0" id="formTitle">
-                    Add New Booking
-                </h4>
-
+        <!-- Booking Form -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">Booking Details</h4>
             </div>
 
             <div class="card-body">
 
-                <form id="bookingForm" novalidate>
+                <form id="bookingForm">
 
-                    <!-- Hidden ID used internally for update -->
                     <input type="hidden" id="bookingID">
 
                     <div class="row">
 
-                        <!-- VISIBLE AUTO-GENERATED BOOKING ID -->
+                        <!-- Booking ID -->
                         <div class="col-md-6 mb-3">
-
                             <label for="generatedBookingID" class="form-label">
                                 Booking ID
                             </label>
@@ -119,16 +52,11 @@
                                    class="form-control"
                                    id="generatedBookingID"
                                    readonly
-                                   tabindex="-1"
-                                   autocomplete="off"
-                                   style="pointer-events: none; caret-color: transparent;">
-
+                                   placeholder="Auto generated">
                         </div>
 
-
-                        <!-- CUSTOMER NAME -->
+                        <!-- Customer Name -->
                         <div class="col-md-6 mb-3">
-
                             <label for="customerName" class="form-label">
                                 Customer Name
                             </label>
@@ -138,17 +66,14 @@
                                    id="customerName"
                                    name="customerName"
                                    maxlength="100"
-                                   pattern="[A-Za-z][A-Za-z ]*"
-                                   title="Enter letters only. Numbers and special characters are not allowed."
+                                   pattern="[A-Za-z]+( [A-Za-z]+)*"
+                                   title="Only uppercase and lowercase letters with spaces between names are allowed."
                                    placeholder="Enter customer name"
                                    required>
-
                         </div>
 
-
-                        <!-- HALL NAME - DROPDOWN -->
+                        <!-- Hall Name -->
                         <div class="col-md-6 mb-3">
-
                             <label for="hallName" class="form-label">
                                 Hall Name
                             </label>
@@ -158,36 +83,18 @@
                                     name="hallName"
                                     required>
 
-                                <option value="">Select Hall Name</option>
-
-                                <option value="Grand Palace">
-                                    Grand Palace
-                                </option>
-
-                                <option value="Royal Garden">
-                                    Royal Garden
-                                </option>
-
-                                <option value="Green Valley">
-                                    Green Valley
-                                </option>
-
-                                <option value="Sri Convention Hall">
-                                    Sri Convention Hall
-                                </option>
-
-                                <option value="Maharaja Hall">
-                                    Maharaja Hall
-                                </option>
+                                <option value="">Select Hall</option>
+                                <option value="Grand Palace">Grand Palace</option>
+                                <option value="Royal Garden">Royal Garden</option>
+                                <option value="Green Valley">Green Valley</option>
+                                <option value="Sri Convention Hall">Sri Convention Hall</option>
+                                <option value="Maharaja Hall">Maharaja Hall</option>
 
                             </select>
-
                         </div>
 
-
-                        <!-- EVENT DATE -->
+                        <!-- Event Date -->
                         <div class="col-md-6 mb-3">
-
                             <label for="eventDate" class="form-label">
                                 Event Date
                             </label>
@@ -197,13 +104,10 @@
                                    id="eventDate"
                                    name="eventDate"
                                    required>
-
                         </div>
 
-
-                        <!-- HALL CAPACITY -->
+                        <!-- Hall Capacity -->
                         <div class="col-md-6 mb-3">
-
                             <label for="hallCapacity" class="form-label">
                                 Hall Capacity
                             </label>
@@ -213,22 +117,14 @@
                                    id="hallCapacity"
                                    name="hallCapacity"
                                    min="51"
-                                   step="1"
-                                   placeholder="Enter capacity"
+                                   placeholder="Enter hall capacity"
                                    required>
-
-                            <small class="text-muted">
-                                Capacity must be greater than 50.
-                            </small>
-
                         </div>
 
-
-                        <!-- RENT AMOUNT -->
+                        <!-- Rent Amount -->
                         <div class="col-md-6 mb-3">
-
                             <label for="rentAmount" class="form-label">
-                                Rent Amount (₹)
+                                Rent Amount
                             </label>
 
                             <input type="number"
@@ -239,13 +135,10 @@
                                    step="0.01"
                                    placeholder="Enter rent amount"
                                    required>
-
                         </div>
 
-
-                        <!-- BOOKING STATUS -->
+                        <!-- Booking Status -->
                         <div class="col-md-6 mb-3">
-
                             <label for="bookingStatus" class="form-label">
                                 Booking Status
                             </label>
@@ -256,103 +149,63 @@
                                     required>
 
                                 <option value="">Select Status</option>
-
-                                <option value="CONFIRMED">
-                                    Confirmed
-                                </option>
-
-                                <option value="PENDING">
-                                    Pending
-                                </option>
-
-                                <option value="CANCELLED">
-                                    Cancelled
-                                </option>
+                                <option value="CONFIRMED">CONFIRMED</option>
+                                <option value="PENDING">PENDING</option>
+                                <option value="CANCELLED">CANCELLED</option>
 
                             </select>
-
                         </div>
 
                     </div>
 
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="saveBookingBtn">
+                        Save Booking
+                    </button>
 
-                    <!-- FORM BUTTONS -->
-                    <div class="mt-3">
-
-                        <button type="submit"
-                                class="btn btn-primary"
-                                id="saveButton">
-                            Add Booking
-                        </button>
-
-                        <button type="button"
-                                class="btn btn-secondary"
-                                id="resetButton">
-                            Reset
-                        </button>
-
-                    </div>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="resetBookingBtn">
+                        Reset
+                    </button>
 
                 </form>
 
             </div>
         </div>
 
-
-        <!-- BOOKING RECORDS -->
+        <!-- Booking Records -->
         <div class="card shadow-sm">
 
-            <div class="card-header bg-dark text-white">
-
-                <h4 class="mb-0">
-                    Booking Records
-                </h4>
-
+            <div class="card-header">
+                <h4 class="mb-0">Booking Records</h4>
             </div>
 
             <div class="card-body">
 
-                <!-- SEARCH -->
-                <div class="row mb-3">
-
-                    <div class="col-md-6">
-
-                        <input type="text"
-                               class="form-control"
-                               id="searchInput"
-                               placeholder="Search by customer name or hall name">
-
-                    </div>
-
-                    <div class="col-md-6 text-md-end mt-2 mt-md-0">
-
-                        <span class="badge bg-primary p-2" id="recordCount">
-                            Total records: 0
-                        </span>
-
-                    </div>
-
+                <div class="mb-3">
+                    <input type="text"
+                           class="form-control"
+                           id="searchBooking"
+                           placeholder="Search bookings...">
                 </div>
 
-
-                <!-- TABLE -->
                 <div class="table-responsive">
 
-                    <table class="table table-bordered table-striped table-hover">
+                    <table class="table table-bordered table-striped">
 
-                        <thead class="table-dark">
-
+                        <thead>
                             <tr>
                                 <th>Booking ID</th>
                                 <th>Customer Name</th>
                                 <th>Hall Name</th>
                                 <th>Event Date</th>
-                                <th>Capacity</th>
+                                <th>Hall Capacity</th>
                                 <th>Rent Amount</th>
-                                <th>Status</th>
+                                <th>Booking Status</th>
                                 <th>Actions</th>
                             </tr>
-
                         </thead>
 
                         <tbody id="bookingTableBody">
@@ -374,21 +227,7 @@
 
     </div>
 
-
-    <!-- FOOTER -->
-    <footer class="bg-dark text-white text-center py-3">
-
-        <p class="mb-0">
-            Marriage Hall Booking Management System
-        </p>
-
-    </footer>
-
-
-    <!-- SCRIPTS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="js/app.js?v=3"></script>
+    <script src="js/app.js"></script>
 
 </body>
 </html>
