@@ -20,13 +20,11 @@
 
         <!-- Page Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
-
             <h2>Manage Bookings</h2>
 
             <a href="index.html" class="btn btn-outline-primary">
                 Dashboard
             </a>
-
         </div>
 
         <div id="alertMessage"></div>
@@ -74,7 +72,7 @@
                                    name="customerName"
                                    maxlength="100"
                                    pattern="[A-Za-z]+( [A-Za-z]+)*"
-                                   title="Only uppercase and lowercase letters and spaces are allowed."
+                                   title="Only uppercase letters, lowercase letters and spaces are allowed."
                                    placeholder="Enter customer name"
                                    autocomplete="off"
                                    required>
@@ -259,7 +257,85 @@
 
     </div>
 
-    <script src="js/app.js?v=3"></script>
+    <!-- Main JavaScript -->
+    <script src="js/app.js?v=5"></script>
+
+    <!-- Customer Name Validation -->
+    <script>
+
+        const customerNameInput =
+            document.getElementById("customerName");
+
+        // Block invalid keyboard characters
+        customerNameInput.addEventListener("keydown", function (event) {
+
+            const allowedKeys = [
+                "Backspace",
+                "Delete",
+                "Tab",
+                "ArrowLeft",
+                "ArrowRight",
+                "Home",
+                "End"
+            ];
+
+            if (
+                allowedKeys.includes(event.key) ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            if (
+                event.key.length === 1 &&
+                !/^[A-Za-z ]$/.test(event.key)
+            ) {
+                event.preventDefault();
+            }
+
+        });
+
+        // Block invalid text input
+        customerNameInput.addEventListener("beforeinput", function (event) {
+
+            if (
+                event.inputType.startsWith("insert") &&
+                event.data !== null &&
+                event.data !== undefined &&
+                !/^[A-Za-z ]+$/.test(event.data)
+            ) {
+                event.preventDefault();
+            }
+
+        });
+
+        // Block invalid pasted text
+        customerNameInput.addEventListener("paste", function (event) {
+
+            const pastedText =
+                event.clipboardData.getData("text");
+
+            if (!/^[A-Za-z ]+$/.test(pastedText)) {
+                event.preventDefault();
+            }
+
+        });
+
+        // Block drag-and-drop text containing invalid characters
+        customerNameInput.addEventListener("drop", function (event) {
+
+            const droppedText =
+                event.dataTransfer.getData("text");
+
+            if (!/^[A-Za-z ]+$/.test(droppedText)) {
+                event.preventDefault();
+            }
+
+        });
+
+    </script>
 
 </body>
 </html>
