@@ -270,8 +270,7 @@ async function loadDashboard() {
 
 function initializeBookingsPage() {
 
-    displayNextBookingID();
-
+    // Booking ID is filled by loadBookings() once the data arrives
     loadBookings();
 
     document.getElementById("bookingForm")
