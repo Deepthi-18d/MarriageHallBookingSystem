@@ -1,5 +1,5 @@
 ####Deploy link  
-https://overflowing-radiance-production-cb1278e0.up.railway.app/  
+https://overflowing-radiance-production-189ba55c.up.railway.app/index.html  
 Dashboard output:  
 https://github.com/Deepthi-18d/MarriageHallBookingSystem/blob/master/1.png  
 Add report output:  
