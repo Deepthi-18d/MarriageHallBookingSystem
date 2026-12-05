@@ -55,6 +55,14 @@
                                    id="generatedBookingID"
                                    readonly
                                    placeholder="">
+                            <script>
+                                // Fill the ID instantly, before app.js loads
+                                try {
+                                    var c = localStorage.getItem("nextBookingID");
+                                    if (c) document.getElementById("generatedBookingID").value = c;
+                                } catch (e) {}
+                            </script>
+
 
                         </div>
 
@@ -257,7 +265,7 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="js/app.js?v=5"></script>
+    <script src="js/app.js?v=6"></script>
 
     <!-- Customer Name Validation -->
     <script>
