@@ -1,14 +1,11 @@
 
 const API_URL = "/api/v1/hall-bookings";
-
 let allBookings = [];
 
 // ======================================
 // PAGE INITIALIZATION
 // ======================================
-
 document.addEventListener("DOMContentLoaded", function () {
-
     const page = document.body.dataset.page;
 
     if (page === "home") {
@@ -32,15 +29,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (eventDateInput) {
         eventDateInput.min = getTomorrowDate();
     }
-
 });
 
 // ======================================
 // GET TOMORROW'S DATE
 // ======================================
-
 function getTomorrowDate() {
-
     const date = new Date();
     date.setDate(date.getDate() + 1);
 
@@ -49,42 +43,32 @@ function getTomorrowDate() {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
-
 }
 
 // ======================================
 // ALERT MESSAGE
 // ======================================
-
 function showAlert(message, type = "success") {
-
     const alertBox = document.getElementById("alertMessage");
 
     if (!alertBox) return;
 
     alertBox.className = `alert alert-${type}`;
     alertBox.textContent = message;
-
 }
 
 // ======================================
 // API REQUEST FUNCTION
 // ======================================
-
 async function apiRequest(url, options = {}) {
-
     let response;
 
     try {
-
         response = await fetch(url, options);
-
     } catch (error) {
-
         throw new Error(
             "Cannot connect to the server. Check whether Spring Boot is running."
         );
-
     }
 
     if (response.status === 204) {
@@ -92,25 +76,20 @@ async function apiRequest(url, options = {}) {
     }
 
     const responseText = await response.text();
-
     let data = null;
 
     if (responseText) {
-
         try {
             data = JSON.parse(responseText);
         } catch {
             data = responseText;
         }
-
     }
 
     if (!response.ok) {
-
         let message = `Request failed with status ${response.status}`;
 
         if (data && typeof data === "object") {
-
             message =
                 data.message ||
                 data.detail ||
@@ -118,39 +97,27 @@ async function apiRequest(url, options = {}) {
                 message;
 
             if (data.errors && typeof data.errors === "object") {
-
                 message = Object.values(data.errors).join(", ");
-
             } else if (data.fieldErrors && Array.isArray(data.fieldErrors)) {
-
                 message = data.fieldErrors
                     .map(error => error.defaultMessage || error.message)
                     .join(", ");
-
             }
-
         } else if (typeof data === "string" && data.trim()) {
-
             message = data;
-
         }
 
         throw new Error(message);
-
     }
 
     return data;
-
 }
 
 // ======================================
 // ESCAPE HTML
 // ======================================
-
 function escapeHTML(value) {
-
     return String(value ?? "").replace(/[&<>"']/g, function (char) {
-
         return {
             "&": "&amp;",
             "<": "&lt;",
@@ -158,29 +125,21 @@ function escapeHTML(value) {
             '"': "&quot;",
             "'": "&#39;"
         }[char];
-
     });
-
 }
 
 // ======================================
 // NAME VALIDATION
 // ======================================
-
 function isValidName(value) {
-
-    return /^[A-Za-z ]+$/.test(value.trim());
-
+    return /^[A-Za-z]+(?: [A-Za-z]+)*$/.test(value.trim());
 }
 
 // ======================================
 // DASHBOARD PAGE
 // ======================================
-
 async function loadDashboard() {
-
     try {
-
         const bookings = await apiRequest(API_URL);
         const records = Array.isArray(bookings) ? bookings : [];
 
@@ -190,13 +149,11 @@ async function loadDashboard() {
         const cancelledElement = document.getElementById("cancelledBookings");
 
         const getStatusCount = (status) => {
-
             return records.filter(booking =>
                 String(booking.bookingStatus || booking.status || "")
                     .trim()
                     .toUpperCase() === status
             ).length;
-
         };
 
         if (totalElement) {
@@ -219,9 +176,7 @@ async function loadDashboard() {
             document.getElementById("dashboardBookingTableBody");
 
         if (dashboardBody) {
-
             if (records.length === 0) {
-
                 dashboardBody.innerHTML = `
                     <tr>
                         <td colspan="7" class="text-center">
@@ -229,9 +184,7 @@ async function loadDashboard() {
                         </td>
                     </tr>
                 `;
-
             } else {
-
                 dashboardBody.innerHTML = records.map(booking => `
                     <tr>
                         <td>${escapeHTML(booking.bookingID)}</td>
@@ -243,9 +196,7 @@ async function loadDashboard() {
                         <td>${escapeHTML(booking.bookingStatus)}</td>
                     </tr>
                 `).join("");
-
             }
-
         }
 
         const dashboardCount =
@@ -256,22 +207,16 @@ async function loadDashboard() {
         }
 
     } catch (error) {
-
         showAlert(error.message, "danger");
         console.error("Dashboard loading error:", error);
-
     }
-
 }
 
 // ======================================
 // BOOKINGS PAGE
 // ======================================
-
 function initializeBookingsPage() {
-
     displayNextBookingID();
-
     loadBookings();
 
     document.getElementById("bookingForm")
@@ -283,29 +228,46 @@ function initializeBookingsPage() {
     document.getElementById("searchInput")
         .addEventListener("input", searchBookings);
 
+    // Allow only uppercase letters, lowercase letters, and spaces.
+    // Invalid characters are blocked, not automatically removed.
+    const customerNameInput = document.getElementById("customerName");
+
+    customerNameInput.addEventListener("beforeinput", function (event) {
+        if (
+            event.data !== null &&
+            event.data !== undefined &&
+            !/^[A-Za-z ]+$/.test(event.data)
+        ) {
+            event.preventDefault();
+        }
+    });
+
+    // Block pasting text containing numbers or special characters.
+    customerNameInput.addEventListener("paste", function (event) {
+        const pastedText = event.clipboardData.getData("text");
+
+        if (!/^[A-Za-z ]+$/.test(pastedText)) {
+            event.preventDefault();
+        }
+    });
+
     document.getElementById("bookingTableBody")
         .addEventListener("click", handleBookingAction);
-
 }
 
 // ======================================
 // LOAD ALL BOOKINGS
 // ======================================
-
 async function loadBookings() {
-
     try {
-
         const data = await apiRequest(API_URL);
 
         allBookings = Array.isArray(data) ? data : [];
 
         displayBookings(allBookings);
-
         displayNextBookingID();
 
     } catch (error) {
-
         showAlert(error.message, "danger");
 
         document.getElementById("bookingTableBody").innerHTML = `
@@ -315,17 +277,13 @@ async function loadBookings() {
                 </td>
             </tr>
         `;
-
     }
-
 }
 
 // ======================================
 // DISPLAY NEXT EXPECTED BOOKING ID
 // ======================================
-
 function displayNextBookingID() {
-
     const generatedIDField =
         document.getElementById("generatedBookingID");
 
@@ -335,10 +293,8 @@ function displayNextBookingID() {
     if (!generatedIDField || !hiddenIDField) return;
 
     if (hiddenIDField.value) {
-
         generatedIDField.value = hiddenIDField.value;
         return;
-
     }
 
     const highestID = allBookings.reduce(
@@ -348,19 +304,15 @@ function displayNextBookingID() {
     );
 
     generatedIDField.value = highestID + 1;
-
 }
 
 // ======================================
 // DISPLAY BOOKINGS
 // ======================================
-
 function displayBookings(bookings) {
-
     const tbody = document.getElementById("bookingTableBody");
 
     if (!bookings.length) {
-
         tbody.innerHTML = `
             <tr>
                 <td colspan="8" class="text-center">
@@ -368,9 +320,7 @@ function displayBookings(bookings) {
                 </td>
             </tr>
         `;
-
     } else {
-
         tbody.innerHTML = bookings.map(booking => `
             <tr>
                 <td>${escapeHTML(booking.bookingID)}</td>
@@ -380,59 +330,46 @@ function displayBookings(bookings) {
                 <td>${escapeHTML(booking.hallCapacity)}</td>
                 <td>₹${escapeHTML(booking.rentAmount)}</td>
                 <td>${escapeHTML(booking.bookingStatus)}</td>
-
                 <td class="text-nowrap">
-
                     <button class="btn btn-sm btn-warning"
                             data-action="edit"
                             data-id="${escapeHTML(booking.bookingID)}">
                         Edit
                     </button>
-
                     <button class="btn btn-sm btn-danger"
                             data-action="delete"
                             data-id="${escapeHTML(booking.bookingID)}">
                         Delete
                     </button>
-
                 </td>
             </tr>
         `).join("");
-
     }
 
     document.getElementById("recordCount").textContent =
         "Total records: " + bookings.length;
-
 }
 
 // ======================================
 // SEARCH BOOKINGS
 // ======================================
-
 function searchBookings() {
-
     const searchValue = document.getElementById("searchInput")
         .value.toLowerCase().trim();
 
     const filtered = allBookings.filter(booking =>
-
         String(booking.bookingID).toLowerCase().includes(searchValue) ||
         String(booking.customerName).toLowerCase().includes(searchValue) ||
         String(booking.hallName).toLowerCase().includes(searchValue)
-
     );
 
     displayBookings(filtered);
-
 }
 
 // ======================================
 // ADD OR UPDATE BOOKING
 // ======================================
-
 async function saveBooking(event) {
-
     event.preventDefault();
 
     const bookingID = document.getElementById("bookingID").value;
@@ -456,7 +393,6 @@ async function saveBooking(event) {
         document.getElementById("bookingStatus").value;
 
     if (!isValidName(customerName)) {
-
         showAlert(
             "Customer Name: Only letters and spaces are allowed.",
             "danger"
@@ -464,11 +400,9 @@ async function saveBooking(event) {
 
         document.getElementById("customerName").focus();
         return;
-
     }
 
     if (!isValidName(hallName)) {
-
         showAlert(
             "Please select a valid hall name.",
             "danger"
@@ -476,66 +410,50 @@ async function saveBooking(event) {
 
         document.getElementById("hallName").focus();
         return;
-
     }
 
     if (!eventDate || eventDate < getTomorrowDate()) {
-
         showAlert(
             "Event date must be a future date.",
             "danger"
         );
-
         return;
-
     }
 
     if (!Number.isInteger(capacity) || capacity <= 50) {
-
         showAlert(
             "Hall capacity must be greater than 50.",
             "danger"
         );
-
         return;
-
     }
 
     if (!Number.isFinite(rent) || rent <= 0) {
-
         showAlert(
             "Rent amount must be greater than zero.",
             "danger"
         );
-
         return;
-
     }
 
     if (!["CONFIRMED", "PENDING", "CANCELLED"].includes(bookingStatus)) {
-
         showAlert(
             "Please select a valid booking status.",
             "danger"
         );
-
         return;
-
     }
 
     const booking = {
-
         customerName: customerName,
         hallName: hallName,
         eventDate: eventDate,
         hallCapacity: capacity,
         rentAmount: rent,
         bookingStatus: bookingStatus
-
     };
 
     try {
-
         const url = bookingID
             ? `${API_URL}/${bookingID}`
             : API_URL;
@@ -543,55 +461,41 @@ async function saveBooking(event) {
         const method = bookingID ? "PUT" : "POST";
 
         const result = await apiRequest(url, {
-
             method: method,
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(booking)
-
         });
 
         const savedID = result?.bookingID ??
             (bookingID ? Number(bookingID) : null);
 
         if (bookingID) {
-
             showAlert(
                 "Booking updated successfully. Booking ID: " + savedID,
                 "success"
             );
-
         } else {
-
             showAlert(
                 "Booking added successfully. Booking ID: " +
                 (savedID ?? "Please check the booking records"),
                 "success"
             );
-
         }
 
         resetBookingForm();
-
         await loadBookings();
 
     } catch (error) {
-
         showAlert(error.message, "danger");
-
     }
-
 }
 
 // ======================================
 // EDIT AND DELETE BUTTONS
 // ======================================
-
 async function handleBookingAction(event) {
-
     const button = event.target.closest("button[data-action]");
 
     if (!button) return;
@@ -605,17 +509,13 @@ async function handleBookingAction(event) {
     if (button.dataset.action === "delete") {
         await deleteBooking(id);
     }
-
 }
 
 // ======================================
 // EDIT BOOKING
 // ======================================
-
 async function editBooking(id) {
-
     try {
-
         const booking = await apiRequest(`${API_URL}/${id}`);
 
         document.getElementById("bookingID").value =
@@ -628,7 +528,6 @@ async function editBooking(id) {
             booking.customerName;
 
         // HALL NAME DROPDOWN SUPPORT
-
         const hallNameSelect = document.getElementById("hallName");
 
         const existingHallName = booking.hallName || "";
@@ -638,14 +537,12 @@ async function editBooking(id) {
         ).some(option => option.value === existingHallName);
 
         if (existingHallName && !hallOptionExists) {
-
             const option = document.createElement("option");
 
             option.value = existingHallName;
             option.textContent = existingHallName;
 
             hallNameSelect.appendChild(option);
-
         }
 
         hallNameSelect.value = existingHallName;
@@ -674,19 +571,14 @@ async function editBooking(id) {
         });
 
     } catch (error) {
-
         showAlert(error.message, "danger");
-
     }
-
 }
 
 // ======================================
 // DELETE BOOKING
 // ======================================
-
 async function deleteBooking(id) {
-
     const confirmed = window.confirm(
         "Are you sure you want to delete booking ID " + id + "?"
     );
@@ -694,7 +586,6 @@ async function deleteBooking(id) {
     if (!confirmed) return;
 
     try {
-
         await apiRequest(`${API_URL}/${id}`, {
             method: "DELETE"
         });
@@ -707,23 +598,17 @@ async function deleteBooking(id) {
         await loadBookings();
 
     } catch (error) {
-
         showAlert(error.message, "danger");
-
     }
-
 }
 
 // ======================================
 // RESET BOOKING FORM
 // ======================================
-
 function resetBookingForm() {
-
     document.getElementById("bookingForm").reset();
 
     document.getElementById("bookingID").value = "";
-
     document.getElementById("generatedBookingID").value = "";
 
     document.getElementById("formTitle").textContent =
@@ -736,15 +621,12 @@ function resetBookingForm() {
         getTomorrowDate();
 
     displayNextBookingID();
-
 }
 
 // ======================================
 // REPORTS PAGE
 // ======================================
-
 function initializeReportsPage() {
-
     document.getElementById("dateReportButton")
         .addEventListener("click", generateDateReport);
 
@@ -756,15 +638,12 @@ function initializeReportsPage() {
 
     document.getElementById("showAllButton")
         .addEventListener("click", showAllReportBookings);
-
 }
 
 // ======================================
 // DISPLAY REPORT RESULTS
 // ======================================
-
 function displayReport(bookings, title) {
-
     const tbody = document.getElementById("reportTableBody");
 
     const records = Array.isArray(bookings) ? bookings : [];
@@ -772,7 +651,6 @@ function displayReport(bookings, title) {
     document.getElementById("reportTitle").textContent = title;
 
     if (!records.length) {
-
         tbody.innerHTML = `
             <tr>
                 <td colspan="7" class="text-center">
@@ -780,9 +658,7 @@ function displayReport(bookings, title) {
                 </td>
             </tr>
         `;
-
     } else {
-
         tbody.innerHTML = records.map(booking => `
             <tr>
                 <td>${escapeHTML(booking.bookingID)}</td>
@@ -794,43 +670,33 @@ function displayReport(bookings, title) {
                 <td>${escapeHTML(booking.bookingStatus)}</td>
             </tr>
         `).join("");
-
     }
 
     document.getElementById("reportCount").textContent =
         "Total records: " + records.length;
-
 }
 
 // ======================================
 // DATE RANGE REPORT
 // ======================================
-
 async function generateDateReport() {
-
     const start = document.getElementById("startDate").value;
     const end = document.getElementById("endDate").value;
 
     if (!start || !end) {
-
         showAlert(
             "Please select both start date and end date.",
             "warning"
         );
-
         return;
-
     }
 
     if (start > end) {
-
         showAlert(
             "Start date cannot be after end date.",
             "warning"
         );
-
         return;
-
     }
 
     const params = new URLSearchParams({
@@ -839,7 +705,6 @@ async function generateDateReport() {
     });
 
     try {
-
         const data = await apiRequest(
             `${API_URL}/reports/dates?${params.toString()}`
         );
@@ -852,19 +717,14 @@ async function generateDateReport() {
         );
 
     } catch (error) {
-
         showAlert(error.message, "danger");
-
     }
-
 }
 
 // ======================================
 // CAPACITY REPORT
 // ======================================
-
 async function generateCapacityReport() {
-
     const capacityValue =
         document.getElementById("minCapacity").value;
 
@@ -875,14 +735,11 @@ async function generateCapacityReport() {
         !Number.isInteger(capacity) ||
         capacity <= 50
     ) {
-
         showAlert(
             "Enter a minimum capacity greater than 50.",
             "warning"
         );
-
         return;
-
     }
 
     const params = new URLSearchParams({
@@ -890,7 +747,6 @@ async function generateCapacityReport() {
     });
 
     try {
-
         const data = await apiRequest(
             `${API_URL}/reports/capacity?${params.toString()}`
         );
@@ -903,31 +759,23 @@ async function generateCapacityReport() {
         );
 
     } catch (error) {
-
         showAlert(error.message, "danger");
-
     }
-
 }
 
 // ======================================
 // STATUS REPORT
 // ======================================
-
 async function generateStatusReport() {
-
     const status =
         document.getElementById("reportStatus").value;
 
     if (!["CONFIRMED", "PENDING", "CANCELLED"].includes(status)) {
-
         showAlert(
             "Please select a valid booking status.",
             "warning"
         );
-
         return;
-
     }
 
     const params = new URLSearchParams({
@@ -935,7 +783,6 @@ async function generateStatusReport() {
     });
 
     try {
-
         const data = await apiRequest(
             `${API_URL}/reports/status?${params.toString()}`
         );
@@ -948,21 +795,15 @@ async function generateStatusReport() {
         );
 
     } catch (error) {
-
         showAlert(error.message, "danger");
-
     }
-
 }
 
 // ======================================
 // SHOW ALL BOOKINGS IN REPORTS
 // ======================================
-
 async function showAllReportBookings() {
-
     try {
-
         const data = await apiRequest(API_URL);
 
         displayReport(data, "All Booking Records");
@@ -973,19 +814,14 @@ async function showAllReportBookings() {
         );
 
     } catch (error) {
-
         showAlert(error.message, "danger");
-
     }
-
 }
 
 // ======================================
 // VIEW ALL RECORDS PAGE
 // ======================================
-
 async function loadAllViewRecords() {
-
     const tbody =
         document.getElementById("viewRecordsTableBody");
 
@@ -998,13 +834,11 @@ async function loadAllViewRecords() {
     }
 
     try {
-
         const data = await apiRequest(API_URL);
 
         const records = Array.isArray(data) ? data : [];
 
         if (records.length === 0) {
-
             tbody.innerHTML = `
                 <tr>
                     <td colspan="7" class="text-center">
@@ -1012,9 +846,7 @@ async function loadAllViewRecords() {
                     </td>
                 </tr>
             `;
-
         } else {
-
             tbody.innerHTML = records.map(booking => `
                 <tr>
                     <td>${escapeHTML(booking.bookingID)}</td>
@@ -1026,14 +858,12 @@ async function loadAllViewRecords() {
                     <td>${escapeHTML(booking.bookingStatus)}</td>
                 </tr>
             `).join("");
-
         }
 
         recordCount.textContent =
             "Total Records: " + records.length;
 
     } catch (error) {
-
         tbody.innerHTML = `
             <tr>
                 <td colspan="7" class="text-center text-danger">
@@ -1043,9 +873,6 @@ async function loadAllViewRecords() {
         `;
 
         showAlert(error.message, "danger");
-
         console.error("View records error:", error);
-
     }
-
 }
