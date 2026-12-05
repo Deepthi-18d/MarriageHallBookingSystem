@@ -270,7 +270,14 @@ async function loadDashboard() {
 
 function initializeBookingsPage() {
 
-    // Booking ID is filled by loadBookings() once the data arrives
+    // Show the last known next ID instantly, then loadBookings() corrects it
+    try {
+        const cached = localStorage.getItem("nextBookingID");
+        if (cached) {
+            document.getElementById("generatedBookingID").value = cached;
+        }
+    } catch (e) { /* ignore */ }
+
     loadBookings();
 
     document.getElementById("bookingForm")
@@ -348,6 +355,10 @@ function displayNextBookingID() {
     );
 
     generatedIDField.value = highestID + 1;
+
+    try {
+        localStorage.setItem("nextBookingID", highestID + 1);
+    } catch (e) { /* ignore */ }
 
 }
 
