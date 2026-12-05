@@ -1,6 +1,5 @@
 ####Deploy link  
-
-https://overflowing-radiance-production-cdc64ee9.up.railway.app/index.html  
+https://overflowing-radiance-production-cdc64ee9.up.railway.app/
 
 
 Dashboard output:  
