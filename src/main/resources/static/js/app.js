@@ -341,6 +341,7 @@ function displayNextBookingID() {
 
     }
 
+    // New booking: show the next number (highest existing ID + 1)
     const highestID = allBookings.reduce(
         (max, booking) =>
             Math.max(max, Number(booking.bookingID) || 0),
